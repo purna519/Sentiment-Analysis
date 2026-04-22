@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment | Executive Dashboard</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Questrial&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js Stable -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <script>
+        // AUTH PROTECTION SYSTEM
+        if (!localStorage.getItem('auth_token')) {
+            window.location.href = 'auth.html';
+        }
+    </script>
+    <div class="grain-overlay"></div>
+    <div class="background-ambience"></div>
+    
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <a href="index.html" class="nav-brand" style="text-decoration: none;">
+            <i data-lucide="shield-check" class="nav-logo"></i>
+            <span class="brand-text">SENTIMENT <span>HQ</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-btn"><i data-lucide="home"></i> Home</a>
+            <a href="dashboard.html" class="nav-btn active"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+            <button class="nav-btn"><i data-lucide="settings"></i> Settings</button>
+            <button class="nav-btn alert-btn"><i data-lucide="bell"></i> Alerts</button>
+            <button class="nav-btn logout-btn" onclick="handleLogout()"><i data-lucide="log-out"></i> <span id="userNameText">LOGOUT</span></button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Bento Grid Layout -->
+        <div class="bento-grid">
+            
+            <!-- 1. LIVE Feed (Left Column) -->
+            <div class="grid-card live-feed-card card">
+                <h3 class="card-title"><i data-lucide="radio"></i> LIVE SENTIMENT FEED</h3>
+                <div class="feed-container" id="liveFeed">
+                    <div class="feed-placeholder">Awaiting Archive Upload...</div>
+                </div>
+            </div>
+
+            <!-- 2. CONTROL CENTER (Top Middle) -->
+            <div class="grid-card control-card card">
+                <h3 class="card-title"><i data-lucide="terminal"></i> CONTROL CENTER</h3>
+                <div class="upload-portal">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="fileInput" accept=".csv,.pdf">
+                        <label for="fileInput" id="fileLabel">
+                            <i data-lucide="plus-circle"></i>
+                            <span class="text">UPLOAD NEW DATA</span>
+                        </label>
+                    </div>
+                    <button id="analyzeBtn" onclick="uploadFile()">
+                        <i data-lucide="zap"></i> EXECUTE ANALYSIS
+                    </button>
+                    <div id="status" class="status">SYSTEM READY</div>
+                </div>
+            </div>
+
+            <!-- 3. DISTRIBUTION (Top Right) -->
+            <div class="grid-card distribution-card card">
+                <h3 class="card-title"><i data-lucide="pie-chart"></i> DISTRIBUTION</h3>
+                <div class="chart-container-wrapper">
+                    <div id="chartCenterLabel" class="chart-center-label" style="display: none;">
+                        <span class="value" id="dominantSentimentValue">-</span>
+                        <span class="label">DOMINANT</span>
+                    </div>
+                    <div class="canvas-box">
+                        <canvas id="chartDoughnut"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. TREND (Bottom Middle) -->
+            <div class="grid-card trend-card card">
+                <h3 class="card-title"><i data-lucide="trending-up"></i> SENTIMENT TREND</h3>
+                <div class="trend-chart-wrapper">
+                    <div class="canvas-box">
+                        <canvas id="chartTrend"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. VOLUME (Bottom Right) -->
+            <div class="grid-card volume-card card">
+                <h3 class="card-title"><i data-lucide="bar-chart-2"></i> VOLUME BY CATEGORY</h3>
+                <div class="bar-chart-wrapper">
+                    <div class="canvas-box">
+                        <canvas id="chartBar"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. DETAILED DATA TABLE (Full Width) -->
+            <div class="grid-card table-card card" style="grid-column: span 3;">
+                <h3 class="card-title"><i data-lucide="list"></i> DETAILED ANALYSIS ARCHIVE</h3>
+                <div class="table-container-wrapper">
+                    <table class="premium-table" id="sentimentTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">ID</th>
+                                <th>CONTENT ARCHIVE</th>
+                                <th style="width: 150px;">SENTIMENT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Populated via Script -->
+                        </tbody>
+                    </table>
+                    <div id="tablePlaceholder" class="table-placeholder">Awaiting Synchronization...</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment | Security Portal</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Questrial&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .auth-wrapper {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            width: 400px;
+            padding: 40px;
+            animation: reveal-zoom 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+        .auth-tab {
+            padding: 10px 0;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative;
+        }
+        .auth-tab.active { color: var(--royal-gold); }
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--royal-gold);
+        }
+        .form-group { margin-bottom: 24px; }
+        .form-group label {
+            display: block;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+        .form-group input {
+            width: 100%;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-glass);
+            padding: 12px;
+            color: #fff;
+            font-family: var(--font-body);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus { border-color: var(--royal-gold); background: rgba(197, 160, 89, 0.05); }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            color: var(--royal-gold);
+            border: 1px solid var(--royal-gold);
+            font-family: var(--font-body);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            margin-top: 10px;
+        }
+        .auth-btn:hover { background: var(--royal-gold); color: var(--bg-midnight); box-shadow: 0 0 30px var(--shadow-gold); }
+        
+        .auth-msg {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 20px;
+            letter-spacing: 1px;
+        }
+        .auth-msg.error { color: #ef4444; }
+        .auth-msg.success { color: var(--royal-gold); }
+    </style>
+</head>
+<body>
+    <div class="grain-overlay"></div>
+    <div class="background-ambience"></div>
+    
+    <div class="auth-wrapper">
+        <div class="card auth-card">
+            <div class="nav-brand" style="justify-content: center; margin-bottom: 40px;">
+                <i data-lucide="shield-check" class="nav-logo"></i>
+                <span class="brand-text">SENTIMENT <span>HQ</span></span>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="loginTab" onclick="toggleAuth('login')">Sign In</button>
+                <button class="auth-tab" id="signupTab" onclick="toggleAuth('signup')">Sign Up</button>
+            </div>
+            
+            <form id="authForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required placeholder="IDENTIFIER">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="PASSPHRASE">
+                </div>
+                
+                <button type="submit" class="auth-btn" id="submitBtn">AUTHENTICATE</button>
+            </form>
+            
+            <div id="authMessage" class="auth-msg"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'login';
+        
+        function toggleAuth(mode) {
+            currentMode = mode;
+            document.getElementById('loginTab').classList.toggle('active', mode === 'login');
+            document.getElementById('signupTab').classList.toggle('active', mode === 'signup');
+            document.getElementById('submitBtn').innerText = mode === 'login' ? 'AUTHENTICATE' : 'INITIALIZE ACCOUNT';
+            document.getElementById('authMessage').innerText = '';
+        }
+        
+        document.getElementById('authForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const msgEl = document.getElementById('authMessage');
+            
+            const endpoint = currentMode === 'login' ? '/login' : '/signup';
+            
+            try {
+                const response = await fetch(`http://127.0.0.1:8000${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    msgEl.className = 'auth-msg success';
+                    msgEl.innerText = data.message;
+                    
+                    if (currentMode === 'login') {
+                        localStorage.setItem('auth_token', data.token);
+                        localStorage.setItem('username', data.username);
+                        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+                    } else {
+                        setTimeout(() => toggleAuth('login'), 1500);
+                    }
+                } else {
+                    msgEl.className = 'auth-msg error';
+                    msgEl.innerText = data.message;
+                }
+            } catch (err) {
+                msgEl.className = 'auth-msg error';
+                msgEl.innerText = "Cloud Protocol Error: Server Unreachable";
+            }
+        });
+    </script>
+</body>
+</html>

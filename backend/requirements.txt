@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pandas
+python-multipart
+requests
+PyPDF2
+# py -m http.server 5500
+# ollama run phi3
+# py main.py
